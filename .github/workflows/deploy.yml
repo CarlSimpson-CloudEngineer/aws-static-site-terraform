@@ -25,6 +25,15 @@ jobs:
       - name: Check out the repo
         uses: actions/checkout@v6
 
+      - name: Check pipeline variables
+        env:
+          DIST_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+          DOMAIN: ${{ vars.CLOUDFRONT_DOMAIN }}
+        run: |
+          [[ "$DIST_ID" =~ ^E[A-Z0-9]{12,13}$ ]] || { echo "CLOUDFRONT_DISTRIBUTION_ID is malformed (length ${#DIST_ID}). Reset it with gh variable set --body"; exit 1; }
+          [[ "$DOMAIN" =~ ^d[a-z0-9]+\.cloudfront\.net$ ]] || { echo "CLOUDFRONT_DOMAIN is malformed (length ${#DOMAIN}). Expected dxxxx.cloudfront.net with no https://"; exit 1; }
+          echo "Pipeline variables look valid"
+
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
